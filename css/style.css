@@ -368,3 +368,22 @@ figcaption b{font-family:var(--disp);font-weight:700;margin-right:8px}
 .seg button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.yt i::before{animation:none}.yt::before{transition:none}}
 .logo2 .la.var{align-items:stretch}.logo2 .la.var .vb{align-items:center}
+
+/* v9 */
+body{-webkit-user-select:none;user-select:none}
+img{-webkit-user-drag:none;user-drag:none}
+.cp .cpb{display:flex;justify-content:center;width:100%}
+.cp.sec img{margin-inline:auto}
+@keyframes wob{0%{transform:none}25%{transform:rotate(-2deg) translateY(-4px)}50%{transform:rotate(1.6deg) translateY(-2px)}75%{transform:rotate(-.6deg)}100%{transform:none}}
+.vid figcaption{opacity:1;font-size:inherit}
+.vid .vt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.vid .vt b{display:inline;font-size:16px}
+.vid .vt em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+.vid .vd{margin-top:8px;font-size:13px;line-height:1.75;opacity:.75;max-width:40em}
+.vid.big .vd{font-size:14px}
+/* full-bleed covers */
+#pawzzly-top,#popogela-top{padding-bottom:0;overflow:hidden}
+#pawzzly-top .kv,#popogela-top .kv{width:100vw;margin-left:calc(50% - 50vw);margin-bottom:0}
+#pawzzly-top .kv img,#popogela-top .kv img{border-radius:0;height:clamp(320px,68svh,760px)}
+.cover .kv.art img{height:clamp(260px,56svh,610px)}
+@media (max-width:820px){#pawzzly-top .kv img,#popogela-top .kv img{height:auto;aspect-ratio:4/3}}
