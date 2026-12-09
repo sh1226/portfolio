@@ -1,0 +1,109 @@
+(function(){
+  var d=document;
+  var rv=[].slice.call(d.querySelectorAll('.rv'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:.05});
+    rv.forEach(function(el){io.observe(el)});
+  }else rv.forEach(function(el){el.classList.add('in')});
+  var links=[].slice.call(d.querySelectorAll('.bar nav a'));
+  var targets=links.map(function(a){return d.querySelector(a.getAttribute('href'))});
+  function spy(){
+    var y=window.scrollY+window.innerHeight*.4,cur=-1;
+    targets.forEach(function(t,i){if(t&&t.offsetTop<=y)cur=i});
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur)});
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+
+  // scroll progress bar (colour follows current project)
+  var pb=d.querySelector('.prog i');
+  function prog(){
+    var h=d.documentElement,max=h.scrollHeight-window.innerHeight;
+    if(pb)pb.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+'%';
+    var y=window.scrollY+window.innerHeight*.4,cur=-1;
+    targets.forEach(function(t,i){if(t&&t.offsetTop<=y)cur=i});
+    if(pb&&cur>=0)pb.style.setProperty('--pc',getComputedStyle(links[cur]).getPropertyValue('--c')||'#1a1a1a');
+  }
+  window.addEventListener('scroll',prog,{passive:true});prog();
+  // cover title: letters pop in
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    [].forEach.call(d.querySelectorAll('.cover h1'),function(h1){
+      var t=h1.textContent;h1.setAttribute('aria-label',t);h1.textContent='';
+      t.split('').forEach(function(c,i){var s=d.createElement('span');s.className='ch';s.setAttribute('aria-hidden','true');s.style.setProperty('--i',i);s.textContent=c;h1.appendChild(s)});
+    });
+  }
+  var lb=d.getElementById('lb'),li=lb.querySelector('img');
+  function close(){lb.classList.remove('on');li.removeAttribute('src')}
+  d.addEventListener('click',function(e){
+    var im=e.target.closest&&e.target.closest('figure:not(.flat) img');
+    if(im){li.src=im.currentSrc||im.src;li.alt=im.alt;lb.classList.add('on');return}
+    if(lb.classList.contains('on'))close();
+  });
+  d.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+})();
+
+// Pawzzly: personality combination
+(function(){
+  var d=document,root=d.getElementById('combo');if(!root)return;
+  var T={
+    P:{n:'Pet pink',c:'#FF6A9E',t:'#fff',f:'Rubik Bubbles · 학교안심 둥근미소',k:['애교스러움','방방']},
+    A:{n:'Admire pink',c:'#F4A9BE',t:'#1E1E1E',f:'Lavishly Yours · 210칸타빌레',k:['우아한','고상한']},
+    W:{n:'Watch yellow',c:'#FFCB11',t:'#1E1E1E',f:'Monoton · 학교안심 출석부',k:['재주많은','관심유발']},
+    L:{n:'Leave yellow',c:'#F9DF77',t:'#1E1E1E',f:'36Dope · Dx핫플레이스',k:['날카로운','날서있는']},
+    Y:{n:'Yay! green',c:'#00C972',t:'#fff',f:'Pretty On The Inside · 배달의민족 꾸불림',k:['왔다리갔다리','우당탕']},
+    Z:{n:'ZZZ green',c:'#8ED588',t:'#1E1E1E',f:'Solvent · Dain 위글위글',k:['흐물흐물한','늘어진']},
+    E:{n:'Extra blue',c:'#01A4EF',t:'#fff',f:'Sudestada · 르네상스 비밀',k:['낙서','자유분방한']},
+    B:{n:'Basic blue',c:'#85C3E0',t:'#1E1E1E',f:'FT activica · 12px마루픽셀',k:['틀이 있는','네모-딱딱']}
+  };
+  var axes=[['P','A'],['W','L'],['Y','Z'],['E','B']],sel=['P','W','Y','E'];
+  var word=root.querySelector('.cb-word'),ax=root.querySelector('.cb-axes'),info=root.querySelector('.cb-info');
+    var COL={"PWZB": "#FF6A9E", "PWYE": "#FFCB11", "PWYB": "#00C972", "PLYE": "#01A4EF", "PLZB": "#FF6A9E", "PWZE": "#FFCB11", "PLYB": "#00C972", "PLZE": "#01A4EF", "AWYE": "#F4A9BE", "ALYE": "#F9DF77", "AWZB": "#8ED588", "AWYB": "#85C3E0", "AWZE": "#F4A9BE", "ALZE": "#F9DF77", "ALZB": "#8ED588", "ALYB": "#85C3E0"};
+  function src(k,g){return 'img/pz-'+g+'-'+k+'.webp'}
+  function csrc(){return 'img/pz-combo-'+sel.join('')+'.webp'}
+  Object.keys(T).forEach(function(k){(new Image).src=src(k,'g')});
+  var st=info.querySelector('.cb-sticker'),kw=info.querySelector('.cb-kw');
+  var slots=axes.map(function(p,i){
+    var b=d.createElement('button');b.type='button';var im=d.createElement('img');b.appendChild(im);
+    b.addEventListener('click',function(){set(i,p[0]===sel[i]?p[1]:p[0])});word.appendChild(b);
+    var g=d.createElement('div');g.className='cb-ax';
+    p.forEach(function(k){var x=d.createElement('button');x.type='button';x.dataset.k=k;x.innerHTML='<img src="'+src(k,'g')+'" alt="">'+T[k].n;
+      x.addEventListener('click',function(){set(i,k)});g.appendChild(x)});
+    ax.appendChild(g);return {b:b,im:im,g:g};
+  });
+  function show(anim){var key=sel.join('');info.style.setProperty('--c',COL[key]);
+    st.src=csrc();st.alt='조합 로고 '+sel.map(function(k){return T[k].n}).join(', ');
+    kw.innerHTML=sel.map(function(k){return '<li style="--c:'+T[k].c+';--t:'+T[k].t+'">'+T[k].n+'</li>'}).join('');
+    if(anim){st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop')}}
+  function draw(i,anim){var k=sel[i],s=slots[i];s.im.src=src(k,'g');s.im.alt=T[k].n;s.b.setAttribute('aria-label',T[k].n+', 눌러서 바꾸기');
+    [].forEach.call(s.g.children,function(x){x.setAttribute('aria-pressed',x.dataset.k===k)});
+    if(anim){s.im.classList.remove('pop');void s.im.offsetWidth;s.im.classList.add('pop')}}
+  function set(i,k){if(sel[i]===k)return;sel[i]=k;draw(i,true);show(true)}
+  Object.keys(COL).forEach(function(k){(new Image).src='img/pz-combo-'+k+'.webp'});
+  sel.forEach(function(_,i){draw(i,false)});show(false);
+})();
+
+// RIRA: characters ↔ figures
+(function(){
+  var g=document.getElementById('chgrid'),b=document.getElementById('chbtn');if(!g)return;
+  function tog(){var on=g.classList.toggle('fig');g.setAttribute('aria-pressed',on);if(b)b.textContent=on?'Character 보기':'Figure 보기'}
+  g.addEventListener('click',tog);g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}});
+  if(b)b.addEventListener('click',tog);
+})();
+
+// POPOGELA: tap characters to wobble
+[].forEach.call(document.querySelectorAll('.cpb'),function(b){
+  b.addEventListener('click',function(){b.classList.remove('go');void b.offsetWidth;b.classList.add('go')});
+  b.addEventListener('animationend',function(){b.classList.remove('go')});
+});
+
+// Motion: YouTube on click, with segment chips
+(function(){
+  function embed(id,s,e){var q='autoplay=1&rel=0&modestbranding=1'+(s?'&start='+s:'')+(e?'&end='+e:'');return 'https://www.youtube-nocookie.com/embed/'+id+'?'+q}
+  function mk(id,s,e,t){var f=document.createElement('iframe');f.src=embed(id,s,e);f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=t;return f}
+  [].forEach.call(document.querySelectorAll('.vid'),function(v){
+    var b=v.querySelector('.yt'),id=v.dataset.id,segs=v.querySelectorAll('.seg button');
+    function play(s,e){var cur=v.querySelector('iframe,.yt');var f=mk(id,s,e,b.getAttribute('aria-label'));cur.replaceWith(f)}
+    b.addEventListener('click',function(){play(b.dataset.start,b.dataset.end)});
+    [].forEach.call(segs,function(x){x.addEventListener('click',function(){
+      [].forEach.call(segs,function(y){y.setAttribute('aria-pressed',y===x)});play(x.dataset.start,x.dataset.end)})});
+  });
+})();
