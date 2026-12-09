@@ -1,0 +1,16 @@
+/* NanumSquare Round (user-provided) — 전체 통일 폰트 */
+@font-face{font-family:"NanumSquareRound";font-weight:300;font-display:swap;src:url(nsr/nsr-L.woff2) format("woff2")}
+@font-face{font-family:"NanumSquareRound";font-weight:400 500;font-display:swap;src:url(nsr/nsr-R.woff2) format("woff2")}
+@font-face{font-family:"NanumSquareRound";font-weight:600 700;font-display:swap;src:url(nsr/nsr-B.woff2) format("woff2")}
+@font-face{font-family:"NanumSquareRound";font-weight:800 900;font-display:swap;src:url(nsr/nsr-EB.woff2) format("woff2")}
+/* SOYO Maple (소요단풍체) — POPOGELA sub typeface */
+@font-face{font-family:"SOYO Maple";font-weight:400 500;font-display:swap;src:url(soyo/soyo-regular.woff2) format("woff2")}
+@font-face{font-family:"SOYO Maple";font-weight:600 900;font-display:swap;src:url(soyo/soyo-bold.woff2) format("woff2")}
+
+/* Gmarket Sans (지마켓산스) — RIRA main typeface */
+@font-face{font-family:"Gmarket Sans";font-weight:300;font-display:swap;src:url(gm/gm-light.woff2) format("woff2")}
+@font-face{font-family:"Gmarket Sans";font-weight:400 600;font-display:swap;src:url(gm/gm-medium.woff2) format("woff2")}
+@font-face{font-family:"Gmarket Sans";font-weight:700 900;font-display:swap;src:url(gm/gm-bold.woff2) format("woff2")}
+/* SUITE — RIRA sub typeface (SIL OFL) */
+@font-face{font-family:"SUITE";font-weight:400 500;font-display:swap;src:url(gm/SUITE-Regular.woff2) format("woff2")}
+@font-face{font-family:"SUITE";font-weight:600 900;font-display:swap;src:url(gm/SUITE-Bold.woff2) format("woff2")}
