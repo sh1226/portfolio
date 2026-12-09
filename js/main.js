@@ -127,3 +127,41 @@
     })},{threshold:.4}).observe(w);
   }
 })();
+
+/* RIRA app carousel */
+(function(d){
+  d.querySelectorAll('.fan').forEach(function(f){
+    var it=[].slice.call(f.querySelectorAll('.fs')),n=it.length,half=Math.floor(n/2),cur=0,prev=[],ts=null;
+    it.forEach(function(e,i){if(e.classList.contains('hero'))cur=i});
+    var ctl=d.createElement('div');ctl.className='fan-ctl';
+    var bp=d.createElement('button'),bn=d.createElement('button'),dots=d.createElement('div');
+    bp.type=bn.type='button';bp.setAttribute('aria-label','이전 화면');bn.setAttribute('aria-label','다음 화면');bp.textContent='‹';bn.textContent='›';
+    dots.className='fan-dots';
+    var dt=it.map(function(e,i){var b=d.createElement('button');b.type='button';b.setAttribute('aria-label',(i+1)+'번째 화면');b.addEventListener('click',function(){go(i)});dots.appendChild(b);return b});
+    ctl.appendChild(bp);ctl.appendChild(dots);ctl.appendChild(bn);f.parentNode.insertBefore(ctl,f.nextSibling);
+    function off(i){var o=((i-cur)%n+n)%n;if(o>half)o-=n;return o}
+    function render(){
+      it.forEach(function(el,i){
+        var o=off(i),old=prev[i];
+        if(old!==undefined&&Math.abs(o-old)>half){
+          el.style.transition='none';el.style.opacity='0';el.setAttribute('data-o',o);void el.offsetWidth;
+          requestAnimationFrame(function(){el.style.transition='';el.style.opacity=''});
+        }else el.setAttribute('data-o',o);
+        prev[i]=o;
+      });
+      dt.forEach(function(b,i){b.setAttribute('aria-current',i===cur?'true':'false')});
+    }
+    function go(i){cur=((i%n)+n)%n;render()}
+    bp.addEventListener('click',function(){go(cur-1)});
+    bn.addEventListener('click',function(){go(cur+1)});
+    f.addEventListener('click',function(e){
+      var fs=e.target.closest&&e.target.closest('.fs');if(!fs)return;
+      var i=it.indexOf(fs);if(i!==cur){e.stopPropagation();go(i)}
+    });
+    f.addEventListener('touchstart',function(e){ts=e.touches[0].clientX},{passive:true});
+    f.addEventListener('touchend',function(e){if(ts===null)return;var dx=e.changedTouches[0].clientX-ts;ts=null;if(Math.abs(dx)>40)go(cur+(dx<0?1:-1))},{passive:true});
+    f.setAttribute('tabindex','0');
+    f.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1)});
+    it.forEach(function(el,i){prev[i]=off(i)});render();
+  });
+})(document);
