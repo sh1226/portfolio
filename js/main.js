@@ -107,3 +107,23 @@
       [].forEach.call(segs,function(y){y.setAttribute('aria-pressed',y===x)});play(x.dataset.start,x.dataset.end)})});
   });
 })();
+// RIRA: my page switcher
+(function(){
+  var w=document.getElementById('mysw');if(!w)return;
+  var bs=w.querySelectorAll('.mys-btns button'),ps=w.querySelectorAll('.phone .ph'),card=w.querySelector('.mys-card');
+  var n=w.querySelector('.mys-n'),q=w.querySelector('.mys-q'),lv=w.querySelector('.mys-lv b'),bar=w.querySelector('.mys-lv s');
+  var cur=0,timer=null,user=false;
+  function go(i){cur=i;var b=bs[i],d=b.dataset;
+    w.style.setProperty('--c',d.c);w.style.setProperty('--d',d.d);
+    [].forEach.call(bs,function(x){x.setAttribute('aria-pressed',x===b)});
+    [].forEach.call(ps,function(p){p.classList.toggle('on',p.dataset.a===d.a)});
+    n.textContent=d.n;q.textContent='“'+d.q+'”';lv.textContent=d.lv;bar.style.width=Math.min(100,d.lv*2)+'%';
+    card.classList.remove('pop');void card.offsetWidth;card.classList.add('pop');}
+  [].forEach.call(bs,function(b,i){b.addEventListener('click',function(){user=true;clearInterval(timer);go(i)})});
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduce&&'IntersectionObserver' in window){
+    new IntersectionObserver(function(es){es.forEach(function(e){
+      clearInterval(timer);if(e.isIntersecting&&!user)timer=setInterval(function(){go((cur+1)%bs.length)},3200);
+    })},{threshold:.4}).observe(w);
+  }
+})();
