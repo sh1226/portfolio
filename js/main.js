@@ -211,3 +211,55 @@
     });
   });
 })(document);
+
+/* poster slider: scroll, drag, arrows; flip front/back */
+(function(d){
+  var tr=d.querySelector('.pst-track');if(!tr)return;
+  var items=[].slice.call(tr.querySelectorAll('.pst'));
+  var ctl=d.createElement('div');ctl.className='pst-ctl';
+  var bp=d.createElement('button'),bn=d.createElement('button');
+  bp.type=bn.type='button';bp.textContent='‹';bn.textContent='›';bp.setAttribute('aria-label','이전 포스터');bn.setAttribute('aria-label','다음 포스터');
+  ctl.appendChild(bp);ctl.appendChild(bn);tr.parentNode.appendChild(ctl);
+  function step(){var a=items[0],b=items[1];return b?b.offsetLeft-a.offsetLeft:a.offsetWidth}
+  function upd(){bp.disabled=tr.scrollLeft<4;bn.disabled=tr.scrollLeft>tr.scrollWidth-tr.clientWidth-4}
+  bp.addEventListener('click',function(){tr.scrollBy({left:-step(),behavior:'smooth'})});
+  bn.addEventListener('click',function(){tr.scrollBy({left:step(),behavior:'smooth'})});
+  tr.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();
+  // mouse drag
+  var down=false,sx=0,sl=0,moved=false;
+  tr.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.target.closest('.zm'))return;down=true;moved=false;sx=e.clientX;sl=tr.scrollLeft});
+  window.addEventListener('pointermove',function(e){if(!down)return;var dx=e.clientX-sx;if(Math.abs(dx)>6){moved=true;tr.classList.add('drag')}if(moved)tr.scrollLeft=sl-dx});
+  window.addEventListener('pointerup',function(){if(!down)return;down=false;tr.classList.remove('drag')});
+  // flip on click / Enter
+  items.forEach(function(it){
+    it.addEventListener('click',function(e){if(e.target.closest('.zm'))return;if(moved){moved=false;return}it.classList.toggle('flip')});
+    it.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();it.classList.toggle('flip')}});
+    it.querySelector('.zm').addEventListener('click',function(e){
+      e.stopPropagation();
+      var lb=d.getElementById('lb'),li=lb&&lb.querySelector('img');if(!li)return;
+      var hov=it.matches(':hover'),flipped=it.classList.contains('flip');
+      var back=hov?!flipped:flipped;
+      var im=it.querySelector(back?'img.b':'img.f');li.src=im.currentSrc||im.src;li.alt=im.alt;lb.classList.add('on');
+    });
+  });
+})(document);
+
+/* motion thumbnail hover preview (desktop only) */
+(function(d){
+  if(!window.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+  [].forEach.call(d.querySelectorAll('.yt'),function(b){
+    var id=b.dataset.id,t=null,f=null;
+    b.addEventListener('mouseenter',function(){
+      t=setTimeout(function(){
+        var s=parseInt(b.dataset.start||'12',10);
+        f=d.createElement('iframe');f.className='pv';f.tabIndex=-1;f.setAttribute('aria-hidden','true');
+        f.allow='autoplay; encrypted-media';
+        f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&mute=1&controls=0&disablekb=1&modestbranding=1&rel=0&playsinline=1&loop=1&playlist='+id+'&start='+s+'&end='+(s+10);
+        f.addEventListener('load',function(){setTimeout(function(){f&&f.classList.add('on')},600)});
+        b.insertBefore(f,b.firstChild);
+      },450);
+    });
+    b.addEventListener('mouseleave',function(){clearTimeout(t);if(f){f.remove();f=null}});
+    b.addEventListener('click',function(){clearTimeout(t);if(f){f.remove();f=null}});
+  });
+})(document);
