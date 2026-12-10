@@ -325,7 +325,7 @@
     f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();f.classList.toggle('on')}});
   });
   [].forEach.call(d.querySelectorAll('figure.an'),function(f){
-    var ps=f.querySelectorAll('.pins li'),ls=f.querySelectorAll('.an-l li');
+    var ps=f.querySelectorAll('.pins li'),ls=f.querySelectorAll('.an-l li');if(!ls.length&&f.parentNode)ls=f.parentNode.querySelectorAll('.an-l li');
     function hi(i,on){if(ps[i])ps[i].classList.toggle('hi',on);if(ls[i])ls[i].classList.toggle('hi',on)}
     [].forEach.call(ls,function(l,i){l.addEventListener('mouseenter',function(){hi(i,true)});l.addEventListener('mouseleave',function(){hi(i,false)})});
   });

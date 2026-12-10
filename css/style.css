@@ -805,3 +805,39 @@ html{scroll-behavior:auto}
   .sp div{padding-right:12px;margin-right:12px}
 }
 @media print{.lg-t{display:none}}
+
+/* ===== v27 ===== */
+/* Pawzzly logo: no card, white drops out like RIRA */
+.lg-w .lg-s{background:none;box-shadow:none;border-radius:0}
+.lg-w .lg-s img{mix-blend-mode:multiply}
+.lg-w .lg-t{background:rgba(255,255,255,.6)}
+/* RIRA my page: soft-edged colour field instead of a hard box */
+.mysw{background:none!important;position:relative;isolation:isolate}
+.mysw::before{content:"";position:absolute;inset:4%;z-index:-1;background:var(--c);border-radius:40%;filter:blur(60px);transition:background-color .6s ease}
+/* annotated images fit the viewport so every pin is visible */
+.an-s{width:fit-content;max-width:100%;margin-inline:auto}
+.an-s img{width:auto;max-width:100%;max-height:calc(100svh - var(--bar,64px) - 72px)}
+.pair figure.an figcaption{max-width:none}
+/* WYDS final: poster left, numbered notes right */
+.wya{display:grid;grid-template-columns:auto minmax(280px,1fr);gap:clamp(32px,5vw,88px);align-items:center}
+.wya .wyp{margin:0;grid-column:auto}
+.wya .an-s{margin:0}
+.wya-r .lbl{font-size:clamp(24px,2.6vw,36px);margin:6px 0 12px}
+.wya-r .note{font-size:14px;max-width:30em;opacity:.8}
+.wya-r .an-l{grid-template-columns:1fr;gap:2px;margin-top:20px}
+.wya-r .an-l li{padding:10px 0;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+.wya-r .an-l b{font-size:15px!important}
+.wya-r .an-l span{font-size:13px}
+.wya-r .sp{margin-top:18px}
+.wyw2{margin-top:var(--s-xl)}
+.proto.wyw2 .fr.wyfr{grid-column:9/13;justify-self:end}
+@media (max-width:820px){
+  .wya{grid-template-columns:1fr}
+  .an-s img{max-height:none}
+  .proto.wyw2 .fr.wyfr{justify-self:center}
+}
+.pair:has(figure.an){grid-template-columns:auto auto!important;justify-content:center;column-gap:clamp(24px,3vw,48px)}
+.pair:has(figure.an) figure{width:fit-content;max-width:100%}
+.pair:has(figure.an) figure>img{width:auto;max-width:100%;max-height:calc(100svh - var(--bar,64px) - 72px)}
+.pair:has(figure.an) figcaption{max-width:calc(100svh*.6)}
+@media (max-width:820px){.pair:has(figure.an){grid-template-columns:1fr!important}.pair:has(figure.an) figure>img{max-height:none}}
