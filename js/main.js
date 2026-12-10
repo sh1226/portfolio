@@ -1,3 +1,11 @@
+(function(d){
+  // stagger siblings that reveal together
+  [].forEach.call(d.querySelectorAll('.rv'),function(el){
+    var p=el.parentNode,sib=[].filter.call(p.children,function(c){return c.classList&&c.classList.contains('rv')});
+    var i=sib.indexOf(el);if(sib.length>1&&i>0)el.style.setProperty('--d',Math.min(i,4)*80+'ms');
+  });
+  [].forEach.call(d.querySelectorAll('.decl .ln'),function(l,i){l.style.setProperty('--i',i)});
+})(document);
 (function(){
   var d=document;
   var rv=[].slice.call(d.querySelectorAll('.rv'));
@@ -28,7 +36,7 @@
   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     [].forEach.call(d.querySelectorAll('.cover h1'),function(h1){
       var t=h1.textContent;h1.setAttribute('aria-label',t);h1.textContent='';
-      t.split('').forEach(function(c,i){var s=d.createElement('span');s.className='ch';s.setAttribute('aria-hidden','true');s.style.setProperty('--i',i);s.textContent=c;h1.appendChild(s)});
+      t.split('').forEach(function(c,i){var s=d.createElement('span');s.className='ch';s.setAttribute('aria-hidden','true');s.style.setProperty('--i',i);s.textContent=c===' '?'\u00a0':c;h1.appendChild(s)});
     });
   }
   var lb=d.getElementById('lb'),li=lb.querySelector('img');
@@ -263,3 +271,22 @@
     b.addEventListener('click',function(){clearTimeout(t);if(f){f.remove();f=null}});
   });
 })(document);
+
+/* numbers count up once */
+(function(d){
+  var w=d.querySelector('.dw');if(!w)return;
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var bs=[].slice.call(w.querySelectorAll('b[data-n]'));
+  function fmt(v,dec){return dec?v.toFixed(dec):Math.round(v).toLocaleString('en-US')}
+  function run(){bs.forEach(function(b,k){
+    var n=parseFloat(b.dataset.n),dec=+(b.dataset.d||0),t0=null,dur=1400+k*90;
+    function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,4);b.textContent=fmt(n*e,dec);if(p<1)requestAnimationFrame(f)}
+    requestAnimationFrame(f);
+  })}
+  if(rm||!('IntersectionObserver' in window))return;
+  bs.forEach(function(b){b.textContent=fmt(0,+(b.dataset.d||0))});
+  var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){o.disconnect();run()}},{threshold:.35});o.observe(w);
+})(document);
+/* PDF */
+(function(d){[].forEach.call(d.querySelectorAll('.pdfb'),function(b){b.addEventListener('click',function(){
+  [].forEach.call(d.querySelectorAll('.rv'),function(e){e.classList.add('in')});window.print()})})})(document);
