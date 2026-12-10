@@ -569,7 +569,7 @@
   var rm=w.matchMedia&&w.matchMedia('(prefers-reduced-motion:reduce)').matches;
   var P4='M12 0C12.85 7.7 16.3 11.15 24 12C16.3 12.85 12.85 16.3 12 24C11.15 16.3 7.7 12.85 0 12C7.7 11.15 11.15 7.7 12 0Z',P4L='M12 0C12.4 8.6 15.4 11.6 24 12C15.4 12.4 12.4 15.4 12 24C11.6 15.4 8.6 12.4 0 12C8.6 11.6 11.6 8.6 12 0Z';
   function st(cx,cy,k,a,d,n){return '<g class="'+n+'" style="transform-origin:'+cx+'px '+cy+'px"><path d="'+d+'" transform="translate('+cx+' '+cy+') rotate('+a+') scale('+k+') translate(-12 -12)"/></g>'}
-  var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+P4+'" fill="#fff" stroke="#1E1E1E" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+  var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+P4+'" fill="#fff"/></svg>';
   var BURST='<svg viewBox="0 0 72 72" aria-hidden="true" fill="#FF6A9E">'+st(34,38,1.5,-22,P4L,'b0')+st(14,16,.55,-10,P4L,'b1')+st(58,28,.42,10,P4L,'b2')+st(45,62,.5,-6,P4L,'b3')+'</svg>';
   var c=d.createElement('div');c.className='sc';c.setAttribute('aria-hidden','true');c.innerHTML='<i>'+STAR+'</i><u>'+BURST+'</u>';d.body.appendChild(c);
   var html=d.documentElement,seen=false,x=0,y=0;
