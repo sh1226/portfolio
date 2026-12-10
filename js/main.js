@@ -10,8 +10,10 @@
   var d=document;
   var rv=[].slice.call(d.querySelectorAll('.rv'));
   if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:.05});
-    rv.forEach(function(el){io.observe(el)});
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in')})},{rootMargin:'0px 0px -6% 0px',threshold:.05});
+    // reset once far outside the screen, so the motion plays again on the way back
+    var out=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting&&!d.documentElement.classList.contains('printing'))e.target.classList.remove('in')})},{rootMargin:'30% 0px 30% 0px',threshold:0});
+    rv.forEach(function(el){io.observe(el);out.observe(el)});
   }else rv.forEach(function(el){el.classList.add('in')});
   var links=[].slice.call(d.querySelectorAll('.bar nav a'));
   var targets=links.map(function(a){return d.querySelector(a.getAttribute('href'))});
@@ -185,7 +187,7 @@
     secs.forEach(function(s,i){
       var l=d.createElement('a');l.href='#';l.setAttribute('aria-label',names[i]||('Section '+(i+1)));
       l.innerHTML='<i></i><span>'+(names[i]||'')+'</span>';
-      l.addEventListener('click',function(e){e.preventDefault();s.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
+      l.addEventListener('click',function(e){e.preventDefault();if(window.__pg)window.__pg.toSection(s);else s.scrollIntoView({behavior:'smooth',block:'start'})});
       nav.appendChild(l);as.push(l);
     });
   }
@@ -278,18 +280,20 @@
   var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var bs=[].slice.call(w.querySelectorAll('b[data-n]'));
   function fmt(v,dec){return dec?v.toFixed(dec):Math.round(v).toLocaleString('en-US')}
-  function run(){bs.forEach(function(b,k){
+  var tk=0;
+  function run(){var my=++tk;bs.forEach(function(b,k){
     var n=parseFloat(b.dataset.n),dec=+(b.dataset.d||0),t0=null,dur=1400+k*90;
-    function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,4);b.textContent=fmt(n*e,dec);if(p<1)requestAnimationFrame(f)}
+    function f(t){if(my!==tk)return;if(!t0)t0=t;var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,4);b.textContent=fmt(n*e,dec);if(p<1)requestAnimationFrame(f)}
     requestAnimationFrame(f);
   })}
+  function zero(){tk++;bs.forEach(function(b){b.textContent=fmt(0,+(b.dataset.d||0))})}
   if(rm||!('IntersectionObserver' in window))return;
-  bs.forEach(function(b){b.textContent=fmt(0,+(b.dataset.d||0))});
-  var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){o.disconnect();run()}},{threshold:.35});o.observe(w);
+  zero();
+  var o=new IntersectionObserver(function(es){var e=es[es.length-1];if(e.isIntersecting)run();else zero()},{threshold:[0,.35]});o.observe(w);
 })(document);
 /* PDF */
 (function(d){[].forEach.call(d.querySelectorAll('.pdfb'),function(b){b.addEventListener('click',function(){
-  [].forEach.call(d.querySelectorAll('.rv'),function(e){e.classList.add('in')});window.print()})})})(document);
+  d.documentElement.classList.add('printing');[].forEach.call(d.querySelectorAll('.rv'),function(e){e.classList.add('in')});window.print()})})})(document);
 /* in-page links: scroll, then re-aim while the page settles (lazy images, fonts) */
 (function(d,w){
   var bar=function(){return (d.querySelector('.bar')||{}).offsetHeight||0};
@@ -330,3 +334,93 @@
     [].forEach.call(ls,function(l,i){l.addEventListener('mouseenter',function(){hi(i,true)});l.addEventListener('mouseleave',function(){hi(i,false)})});
   });
 })(document);
+
+/* presentation-style paging: arrow keys jump to set positions */
+(function(d,w){
+  var rm=w.matchMedia&&w.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function barH(){return (d.querySelector('.bar')||{}).offsetHeight||0}
+  function top(el){return el.getBoundingClientRect().top+w.scrollY}
+  function units(){
+    return [].map.call(d.querySelectorAll('section.pg'),function(s){
+      var t=top(s),b=t+s.offsetHeight,pv=s.previousElementSibling;
+      if(!pv&&s.parentNode.classList.contains('pj'))pv=s.parentNode.previousElementSibling;
+      if(pv&&pv.classList.contains('bridge'))t=top(pv);
+      return {s:s,t:t,b:b};
+    });
+  }
+  function blocks(s){
+    return [].slice.call(s.querySelectorAll(':scope > *, :scope > .wrap > *, .duo > *, .sys > *, .ov, .head')).map(function(e){
+      var r=e.getBoundingClientRect();return {t:r.top+w.scrollY,h:r.height};
+    }).filter(function(x){return x.h>40}).map(function(x){return x.t}).sort(function(a,b){return a-b});
+  }
+  function unitStops(x,bar,vh){
+    var u=vh-bar,h=x.b-x.t,res=[];
+    if(h<=u+4){res.push(x.t-bar-(u-h)/2);return res}   // short page: sits centred, keeps its own size
+    var pos=x.t-bar,end=x.b-vh,bl=blocks(x.s);res.push(pos);
+    var guard=0;
+    while(pos<end-8&&guard++<40){
+      var nx=null;
+      bl.forEach(function(t){var c=t-bar-16;if(c>pos+u*.3&&c<=pos+u*.95)nx=c});
+      if(nx===null)nx=pos+u*.85;
+      pos=Math.min(nx,end);res.push(pos);
+    }
+    return res;
+  }
+  function stops(){
+    var vh=w.innerHeight,bar=barH(),max=d.documentElement.scrollHeight-vh,all=[];
+    units().forEach(function(x){unitStops(x,bar,vh).forEach(function(p){all.push(p)})});
+    all=all.map(function(p){return Math.max(0,Math.min(max,Math.round(p)))}).sort(function(a,b){return a-b});
+    all.unshift(0);all.push(max);var out=[];all.forEach(function(p){if(!out.length||p-out[out.length-1]>=170)out.push(p)});if(out[out.length-1]!==max&&max-out[out.length-1]>=20)out.push(max);return out;
+  }
+  var raf=0,target=null;
+  function cancel(){if(raf){cancelAnimationFrame(raf);raf=0}target=null}
+  function to(y){
+    var from=w.scrollY;
+    if(rm||Math.abs(y-from)<2){w.scrollTo(0,y);return}
+    cancel();target=y;
+    var dur=Math.min(760,340+Math.abs(y-from)*.18),t0=null;
+    function f(t){
+      if(t0===null)t0=t;var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,4);
+      w.scrollTo(0,from+(y-from)*e);
+      if(p<1)raf=requestAnimationFrame(f);else{raf=0;target=null}
+    }
+    raf=requestAnimationFrame(f);
+  }
+  function step(dir){
+    var st=stops(),y=target!==null?target:w.scrollY,n;
+    if(dir>0){for(var i=0;i<st.length;i++)if(st[i]>y+6){n=st[i];break}}
+    else{for(var j=st.length-1;j>=0;j--)if(st[j]<y-6){n=st[j];break}}
+    if(n!==undefined)to(n);
+  }
+  w.__pg={
+    toSection:function(s){var bar=barH(),vh=w.innerHeight,mx=d.documentElement.scrollHeight-vh;
+      var x=units().filter(function(u){return u.s===s})[0];if(!x)return;
+      to(Math.max(0,Math.min(mx,Math.round(unitStops(x,bar,vh)[0]))))}
+  };
+  ['wheel','touchstart'].forEach(function(ev){w.addEventListener(ev,cancel,{passive:true})});
+  var hint=d.createElement('div');hint.className='kh';hint.setAttribute('aria-hidden','true');
+  hint.innerHTML='<kbd>←</kbd><kbd>→</kbd> <kbd>↑</kbd><kbd>↓</kbd> 키로 넘기기<s></s><kbd>F</kbd> 전체화면';
+  var fine=w.matchMedia&&w.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if(fine){d.body.appendChild(hint);setTimeout(function(){hint.classList.add('on')},1200);setTimeout(hide,9000)}
+  function hide(){hint.classList.remove('on')}
+  d.addEventListener('keydown',function(e){
+    if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
+    var t=e.target,k=e.key;
+    if(t&&t.closest&&t.closest('input,textarea,select,iframe,[contenteditable="true"]'))return;
+    var lb=d.getElementById('lb');if(lb&&lb.classList.contains('on'))return;
+    var hz=(k==='ArrowLeft'||k==='ArrowRight');
+    if(hz&&t&&t.closest&&t.closest('.fan'))return;            // carousel keeps its own arrows
+    if(k===' '&&t&&t.closest&&t.closest('button,a,[tabindex]'))return;
+    var dir=0;
+    if(k==='ArrowDown'||k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.shiftKey))dir=1;
+    else if(k==='ArrowUp'||k==='ArrowLeft'||k==='PageUp'||(k===' '&&e.shiftKey))dir=-1;
+    else if(k==='Home'){e.preventDefault();to(0);hide();return}
+    else if(k==='End'){e.preventDefault();to(d.documentElement.scrollHeight-w.innerHeight);hide();return}
+    else if(k==='f'||k==='F'){
+      if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen();
+      hide();return;
+    }
+    if(!dir)return;
+    e.preventDefault();hide();step(dir);
+  });
+})(document,window);
