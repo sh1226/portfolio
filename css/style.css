@@ -528,3 +528,6 @@ h1,h2,h3,.lbl,.stmt,.sub{line-height:1.3}
 .type .row b{font-weight:500;line-height:1;padding-bottom:6px}
 /* v18: thumbnail layers must all be cover-fitted */
 .yt::before{background-image:var(--th);background-position:center;background-size:cover;background-repeat:no-repeat}
+/* v19: prototype frame — smaller, fixed phone ratio, no zoom jitter */
+.proto .fr{width:min(100%,300px);aspect-ratio:393/852;overscroll-behavior:contain;contain:layout paint}
+.proto iframe{overflow:hidden;background:transparent}
