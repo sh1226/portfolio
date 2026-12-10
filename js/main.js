@@ -165,3 +165,32 @@
     it.forEach(function(el,i){prev[i]=off(i)});render();
   });
 })(document);
+
+/* section dots inside each project */
+(function(d){
+  var arts=[].slice.call(d.querySelectorAll('article.pj'));if(!arts.length)return;
+  var nav=d.createElement('nav');nav.className='sn';nav.setAttribute('aria-label','프로젝트 섹션');d.body.appendChild(nav);
+  var names=['Cover','Overview','Process','Applications','Outcome'],curArt=null,secs=[],as=[];
+  function lum(c){var m=c.match(/\d+/g);if(!m)return 0;return (.299*m[0]+.587*m[1]+.114*m[2])/255}
+  function build(a){
+    curArt=a;secs=[].slice.call(a.querySelectorAll(':scope > section.pg'));nav.innerHTML='';as=[];
+    secs.forEach(function(s,i){
+      var l=d.createElement('a');l.href='#';l.setAttribute('aria-label',names[i]||('Section '+(i+1)));
+      l.innerHTML='<i></i><span>'+(names[i]||'')+'</span>';
+      l.addEventListener('click',function(e){e.preventDefault();s.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
+      nav.appendChild(l);as.push(l);
+    });
+  }
+  function upd(){
+    var y=window.innerHeight*.5,art=null;
+    arts.forEach(function(a){var r=a.getBoundingClientRect();if(r.top<=y&&r.bottom>y)art=a});
+    if(!art){nav.classList.remove('on');return}
+    if(art!==curArt)build(art);
+    var idx=0;secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=y)idx=i});
+    as.forEach(function(l,i){l.classList.toggle('on',i===idx)});
+    var bg=getComputedStyle(secs[idx]).backgroundColor,dark=lum(bg)<.5;
+    nav.style.setProperty('--snc',dark?'#fff':'#1a1a1a');nav.style.setProperty('--snf',dark?'#1a1a1a':'#fff');
+    nav.classList.add('on');
+  }
+  window.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();
+})(document);
