@@ -194,3 +194,20 @@
   }
   window.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();
 })(document);
+
+/* email: copy on desktop (mailto often does nothing there), normal mailto on touch */
+(function(d){
+  var t=d.createElement('div');t.className='toast';t.setAttribute('role','status');d.body.appendChild(t);var tm;
+  function say(m){t.textContent=m;t.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){t.classList.remove('on')},2400)}
+  function copy(s){
+    if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(s);
+    return new Promise(function(ok,no){try{var a=d.createElement('textarea');a.value=s;a.style.position='fixed';a.style.opacity='0';d.body.appendChild(a);a.select();var r=d.execCommand('copy');d.body.removeChild(a);r?ok():no()}catch(e){no()}});
+  }
+  d.querySelectorAll('a[href^="mailto:"]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      if(!window.matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+      e.preventDefault();var m=a.getAttribute('href').replace('mailto:','').split('?')[0];
+      copy(m).then(function(){say('이메일 주소를 복사했어요  '+m)},function(){say(m)});
+    });
+  });
+})(document);
