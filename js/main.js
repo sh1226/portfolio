@@ -370,6 +370,7 @@
     });
     return out;
   }
+  function hasBrk(b){return b.l.some(function(e){return e.classList.contains('brk')||!!e.querySelector('.brk')})}
   function bandsOf(s,u){
     var lv=leaves(s,u,[]).sort(function(a,b){return a.t-b.t}),bands=[];
     lv.forEach(function(l){var k=bands[bands.length-1];if(k&&l.t<k.b-2){k.b=Math.max(k.b,l.b);k.l.push(l.e)}else bands.push({t:l.t,b:l.b,l:[l.e]})});
@@ -427,8 +428,8 @@
       var first=!ovEl;
       while(i<bands.length){
         var st=first?P:bands[i].t,lim=first?u-2:u-PADV*2,j=i;
-        while(j+1<bands.length&&bands[j+1].b-st<=lim)j++;
-        if(!first&&groups.length&&bands[j].b-bands[i].t<120&&j===bands.length-1){groups[groups.length-1].j=j;break}  // tiny tail joins the last screen
+        while(j+1<bands.length&&bands[j+1].b-st<=lim&&!hasBrk(bands[j+1]))j++;
+        if(!first&&groups.length&&bands[j].b-bands[i].t<120&&j===bands.length-1&&!hasBrk(bands[i])){groups[groups.length-1].j=j;break}  // tiny tail joins the last screen
         groups.push({i:i,j:j,first:first});i=j+1;first=false;
       }
       groups.forEach(function(g,n){
@@ -645,6 +646,7 @@
   d.addEventListener('mouseleave',function(){near=false;upd()});
   w.addEventListener('scroll',upd,{passive:true});
   w.addEventListener('keydown',function(e){if(e.key==='Tab'){near=true;upd()}},true);
+  bar.addEventListener('click',function(){var a=d.activeElement;if(a&&bar.contains(a)&&a.blur)a.blur()});
   upd();
 })(document,window);
 
