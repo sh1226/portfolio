@@ -1081,3 +1081,20 @@ html.ldd #ld{opacity:0;visibility:hidden;transition:opacity .55s ease .15s,visib
 html.ldd #ld .ld-s{animation:none;transform:scale(2.2) rotate(90deg);opacity:0}
 @media (prefers-reduced-motion:reduce){#ld .ld-s{animation:none}}
 @media print{#ld{display:none!important}}
+
+/* v40: Pawzzly Space, recomposed on the grid */
+.pzsp{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g);row-gap:var(--s-s);align-items:center;margin:var(--s-s) 0}
+.pzsp-t{grid-column:1/6}
+.pzsp-t .lbl{margin:2px 0 14px}
+.pzsp-t>p:last-child{font-size:clamp(14px,1.1vw,16px);line-height:1.85;font-weight:500}
+.pzsp-f{grid-column:6/13;margin:0}
+.pzsp-box{display:grid;grid-template-columns:1fr 1fr;border-radius:var(--r);overflow:hidden;background:#EE76A1}
+.pzsp-ph img{width:100%;height:100%;aspect-ratio:1;object-fit:cover;border-radius:0}
+.pzsp-pn{position:relative}
+.pzsp-pn img{position:absolute;height:auto;border-radius:0;cursor:default}
+.pzsp-pn .hf{left:50%;top:6%;width:80%;transform:translateX(-50%)}
+.pzsp-pn .dg{left:-13%;bottom:3%;width:38%}
+.pzsp-pn .ct{right:-3%;bottom:4%;width:31%}
+.pzsp-f figcaption{padding:12px 0 0;font-size:13px;line-height:1.6;font-weight:500}
+.pzsp-f figcaption b{display:block;font-size:15px;font-weight:800}
+@media (max-width:820px){.pzsp-t,.pzsp-f{grid-column:1/13}}

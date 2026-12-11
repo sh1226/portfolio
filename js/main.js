@@ -365,7 +365,7 @@
     [].forEach.call(el.children,function(c){
       if(!vis(c))return;
       var r=c.getBoundingClientRect();
-      if(r.height<=u-GAP*2||!c.children.length||c.matches('figure,.pstr,.fan,.combo,.mysw,.proto,.lg,.chw,.wya,.chars'))out.push({t:r.top+w.scrollY,b:r.bottom+w.scrollY,e:c});
+      if(r.height<=u-GAP*2||!c.children.length||c.matches('figure,.pstr,.fan,.combo,.mysw,.proto,.lg,.chw,.wya,.chars,.pzsp'))out.push({t:r.top+w.scrollY,b:r.bottom+w.scrollY,e:c});
       else leaves(c,u,out);
     });
     return out;
