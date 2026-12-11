@@ -682,7 +682,7 @@
   var rm=w.matchMedia&&w.matchMedia('(prefers-reduced-motion:reduce)').matches;
   var cards=[['nabi-f','#F7B9CB','Pawzzly iD 카드 나비'],['nabi-b','#F7B9CB','나비 카드 뒷면'],['jjang-f','#AEDFF7','Pawzzly iD 카드 짱아'],
              ['jjang-b','#AEDFF7','짱아 카드 뒷면'],['ami-f','#A9E8C6','Pawzzly iD 카드 아미'],['ami-b','#A9E8C6','아미 카드 뒷면']];
-  cards.forEach(function(c){var i=new Image();i.src='img/pz-card-'+c[0]+'.webp?v=45'});
+  cards.forEach(function(c){var i=new Image();i.src='img/pz-card-'+c[0]+'.webp?v=46'});
   var n=0,th=0,om=0,t=0,last=0,vis=false,raf=0,lx=null,busy=false,drag=false,moved=0,pth=0;
   function cl(v,m){return Math.max(-m,Math.min(m,v))}
   function frame(ts){
@@ -692,7 +692,7 @@
     var idle=rm?0:.01*Math.sin(t*1.25)*(drag?0:1);
     var deg=(th+idle)*57.2958;
     sw.style.transform='rotate('+deg.toFixed(2)+'deg)';
-    var ry=cl(om*8,16),rx=cl(Math.abs(om)*2,5);
+    var ry=cl(om*8,16)+(rm?0:4*Math.sin(t*.9)),rx=cl(Math.abs(om)*2,5)+(rm?0:1.5*Math.sin(t*.7+1));
     cd.style.transform='perspective(900px) rotateY('+ry.toFixed(1)+'deg) rotateX('+rx.toFixed(1)+'deg)';
     cd.querySelector('.pzcd-i').style.setProperty('--gx',(50-th*160-ry*1.6).toFixed(0)+'%');
     raf=requestAnimationFrame(frame);
@@ -730,11 +730,11 @@
     if(busy)return;busy=true;
     n=(n+1)%cards.length;var c=cards[n];
     kick((Math.random()<.5?-1:1)*.55);
-    if(rm){im.src='img/pz-card-'+c[0]+'.webp?v=45';im.alt=c[2];box.style.setProperty('--cb',c[1]);busy=false;return}
-    cd.classList.add('fl');
+    if(rm){im.src='img/pz-card-'+c[0]+'.webp?v=46';im.alt=c[2];box.style.setProperty('--cb',c[1]);busy=false;return}
+    cd.classList.add('pflip');
     box.style.setProperty('--cb',c[1]);
-    setTimeout(function(){im.src='img/pz-card-'+c[0]+'.webp?v=45';im.alt=c[2];cd.classList.remove('fl');cd.classList.add('fo');
-      setTimeout(function(){cd.classList.remove('fo');busy=false},360)},260);
+    setTimeout(function(){im.src='img/pz-card-'+c[0]+'.webp?v=46';im.alt=c[2];cd.classList.remove('pflip');cd.classList.add('pfo');
+      setTimeout(function(){cd.classList.remove('pfo');busy=false},360)},260);
   }
   if(rm)cd.addEventListener('click',swap);
   cd.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();swap()}});
