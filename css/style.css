@@ -1095,14 +1095,14 @@ html.ldd #ld .ld-s{animation:none;transform:scale(2.2) rotate(90deg);opacity:0}
 .pzcd:focus,.pzcd:focus-visible,.pzcd *{outline:none}
 .pzcd.dr{cursor:grabbing}
 /* chain image: its pin end sits in the slot */
-.pzb-chain{position:absolute;z-index:4;left:50.1%;top:calc(var(--rl) * -1);width:3.1cqw;margin-left:-1.55cqw;height:calc(var(--rl) + 6cqw);background:url(../img/pz-chain.webp?v=54) bottom center/100% auto no-repeat;filter:drop-shadow(1.5px 2px 1.5px rgba(30,30,30,.3));pointer-events:none}
+.pzb-chain{position:absolute;z-index:4;left:50.1%;top:calc(var(--rl) * -1);width:3.1cqw;margin-left:-1.55cqw;height:calc(var(--rl) + 5.7cqw);background:url(../img/pz-chain.webp?v=55) bottom center/100% auto no-repeat;filter:drop-shadow(1.5px 2px 1.5px rgba(30,30,30,.3));pointer-events:none}
 .pzcd-i{position:relative;transition:transform .26s cubic-bezier(.5,0,.8,.5);filter:drop-shadow(0 14px 14px rgba(30,30,30,.2)) drop-shadow(0 2px 3px rgba(30,30,30,.18))}
 .pzcd.pflip .pzcd-i{transform:rotateY(90deg)}
 .pzcd.pfo .pzcd-i{transition:transform .34s cubic-bezier(.2,.8,.3,1.2)}
 .pzp-k{display:block;position:relative;z-index:2;width:100%;height:auto;pointer-events:none}
-.pzp-c{position:absolute;z-index:1;left:5.2%;top:24.3%;width:88.9%;border-radius:2cqw;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.pzp-c{position:absolute;z-index:1;left:5.5%;top:18.5%;width:88.9%;border-radius:2cqw;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .pzp-c img{display:block;width:100%;height:auto;pointer-events:none}
-.pzcd-g{position:absolute;z-index:3;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.24) 46%,rgba(255,255,255,.04) 54%,transparent 66%) var(--gx,30%) 0/260% 100% no-repeat;-webkit-mask:url(../img/pz-pack.webp?v=54) center/100% 100% no-repeat;mask:url(../img/pz-pack.webp?v=54) center/100% 100% no-repeat}
+.pzcd-g{position:absolute;z-index:3;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.24) 46%,rgba(255,255,255,.04) 54%,transparent 66%) var(--gx,30%) 0/260% 100% no-repeat;-webkit-mask:url(../img/pz-pack.webp?v=55) center/100% 100% no-repeat;mask:url(../img/pz-pack.webp?v=55) center/100% 100% no-repeat}
 .pzb-hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:12px;font-weight:700;letter-spacing:.02em;opacity:.65;color:#1E1E1E}
 @media (max-width:820px){
   .pzb{grid-template-columns:1fr;width:100%;margin-left:0;height:auto;--bh:420px}
