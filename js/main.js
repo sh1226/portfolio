@@ -629,7 +629,7 @@
 
 /* Pawzzly motion video plays only while it is on screen */
 (function(d,w){
-  var v=[].slice.call(d.querySelectorAll('.pzv video'));if(!v.length||!('IntersectionObserver' in w))return;
+  var v=[].slice.call(d.querySelectorAll('.pzv video,.riv video'));if(!v.length||!('IntersectionObserver' in w))return;
   var rm=w.matchMedia&&w.matchMedia('(prefers-reduced-motion:reduce)').matches;if(rm)return;
   var io=new IntersectionObserver(function(es){es.forEach(function(e){var m=e.target;if(e.isIntersecting){var p=m.play();if(p&&p.catch)p.catch(function(){})}else m.pause()})},{threshold:.35});
   v.forEach(function(m){io.observe(m)});
@@ -682,7 +682,7 @@
   var rm=w.matchMedia&&w.matchMedia('(prefers-reduced-motion:reduce)').matches;
   var cards=[['nabi-f','#F59DBC','Pawzzly iD 카드 나비'],['nabi-b','#F59DBC','나비 카드 뒷면'],['jjang-f','#8CCEF5','Pawzzly iD 카드 짱아'],
              ['jjang-b','#8CCEF5','짱아 카드 뒷면'],['ami-f','#84DFAF','Pawzzly iD 카드 아미'],['ami-b','#84DFAF','아미 카드 뒷면']];
-  cards.forEach(function(c){var i=new Image();i.src='img/pz-card-'+c[0]+'.webp?v=58'});
+  cards.forEach(function(c){var i=new Image();i.src='img/pz-card-'+c[0]+'.webp?v=60'});
   var n=0,th=0,om=0,t=0,last=0,vis=false,raf=0,lx=null,busy=false,drag=false,moved=0,pth=0;
   function cl(v,m){return Math.max(-m,Math.min(m,v))}
   function frame(ts){
@@ -730,10 +730,10 @@
     if(busy)return;busy=true;
     n=(n+1)%cards.length;var c=cards[n];
     kick((Math.random()<.5?-1:1)*.55);
-    if(rm){im.src='img/pz-card-'+c[0]+'.webp?v=58';im.alt=c[2];box.style.setProperty('--cb',c[1]);busy=false;return}
+    if(rm){im.src='img/pz-card-'+c[0]+'.webp?v=60';im.alt=c[2];box.style.setProperty('--cb',c[1]);busy=false;return}
     cd.classList.add('pflip');
     box.style.setProperty('--cb',c[1]);
-    setTimeout(function(){im.src='img/pz-card-'+c[0]+'.webp?v=58';im.alt=c[2];cd.classList.remove('pflip');cd.classList.add('pfo');
+    setTimeout(function(){im.src='img/pz-card-'+c[0]+'.webp?v=60';im.alt=c[2];cd.classList.remove('pflip');cd.classList.add('pfo');
       setTimeout(function(){cd.classList.remove('pfo');busy=false},360)},260);
   }
   if(rm)cd.addEventListener('click',swap);
