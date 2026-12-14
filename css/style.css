@@ -699,19 +699,20 @@ body{font-family:var(--ui)}
 @page{size:A4 landscape;margin:0}
 @media print{
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-  .bar,.prog,.sn,.lb,.bridge,.toast,.pst-ctl,.fan-ctl,.fan-dots,.seg,.pdfb,.cb-axes,.cb-hint,.zm{display:none!important}
+  .prog,.sn,.lb,.toast,.pst-ctl,.fan-ctl,.fan-dots,.seg,.pdfb,.cb-axes,.cb-hint,.zm,.sc,.ix,.vz,.lang,.ovb{display:none!important}
+  html:not(.slidepdf) .bar,html:not(.slidepdf) .bridge{display:none!important}
   .js .rv,.js .decl .ln>span,.js .decl em::after,.js .decl .st{opacity:1!important;transform:none!important}
-  .cover{min-height:auto;padding-top:var(--s-m)}
+  html:not(.slidepdf) .cover{min-height:auto;padding-top:var(--s-m)}
   .pg{break-inside:auto}
-  .pj>.pg,.pg.motion,.pg.about,.intro{break-before:page}
+  html:not(.slidepdf) .pj>.pg,html:not(.slidepdf) .pg.motion,html:not(.slidepdf) .pg.about,html:not(.slidepdf) .intro{break-before:page}
   figure,.tile,.dw li,.fl,.ab-g>div{break-inside:avoid}
-  .pst-track{flex-wrap:wrap;overflow:visible}.pst{flex-basis:calc((100% - var(--g)*5)/6)}
+  html:not(.slidepdf) .pst-track{flex-wrap:wrap;overflow:visible}html:not(.slidepdf) .pst{flex-basis:calc((100% - var(--g)*5)/6)}
   .pst .in{transform:none!important}
   .proto .fr iframe{display:none}
   .proto .fr{background:#eee center/60% no-repeat}
   .yt i{display:none}
   .mq{animation:none}
-  a[href^="http"].btn::after{content:" " attr(href);font-weight:400;font-size:11px}
+  html:not(.slidepdf) a[href^="http"].btn::after{content:" " attr(href);font-weight:400;font-size:11px}
 }
 /* v21b */
 .ov .side p{max-width:44em}
@@ -730,9 +731,9 @@ body{font-family:var(--ui)}
 .mq span em{font-size:.62em}
 .mq span::before{content:"Next";font-family:var(--disp);font-weight:500;font-size:.5em;letter-spacing:.16em;text-transform:uppercase;opacity:.6}
 @media print{
-  .pj>.pg,.intro,.pg.motion,.pg.about{min-height:209mm;box-sizing:border-box}
-  .cover .kv img{height:100mm!important}
-  .intro .decl{font-size:40px}.intro{padding-top:14mm}
+  html:not(.slidepdf) .pj>.pg,html:not(.slidepdf) .intro,html:not(.slidepdf) .pg.motion,html:not(.slidepdf) .pg.about{min-height:209mm;box-sizing:border-box}
+  html:not(.slidepdf) .cover .kv img{height:100mm!important}
+  html:not(.slidepdf) .intro .decl{font-size:40px}html:not(.slidepdf) .intro{padding-top:14mm}
   .idx,.head{break-inside:avoid}
 }
 /* v23 */
@@ -943,7 +944,7 @@ html{scroll-behavior:auto}
   .swap.alt .swp-b{opacity:1;transform:none;pointer-events:auto}
   .swp .flow{margin-top:0}
 }
-@media print{.pg.swap{height:auto!important}.pg.swap>.wrap{position:static!important;height:auto!important}.swp>div{grid-area:auto!important;opacity:1!important;transform:none!important}.gsp{display:none!important}}
+@media print{.pg.swap{height:auto!important}.pg.swap>.wrap{position:static!important;height:auto!important}.swp>div{grid-area:auto!important;opacity:1!important;transform:none!important}html:not(.slidepdf) .gsp{display:none!important}}
 @media (min-width:821px) and (min-height:700px){
   .txt2+.duo>figure.s1-12:not(.flat):not(.an)>img{max-height:calc(var(--fit) - 390px)}
   .about{padding-bottom:clamp(40px,4.6vw,72px)}
@@ -1095,14 +1096,14 @@ html.ldd #ld .ld-s{animation:none;transform:scale(2.2) rotate(90deg);opacity:0}
 .pzcd:focus,.pzcd:focus-visible,.pzcd *{outline:none}
 .pzcd.dr{cursor:grabbing}
 /* chain image: its pin end sits in the slot */
-.pzb-chain{position:absolute;z-index:4;left:50.1%;top:calc(var(--rl) * -1);width:3.1cqw;margin-left:-1.55cqw;height:calc(var(--rl) + 5.7cqw);background:url(../img/pz-chain.webp?v=64) bottom center/100% auto no-repeat;filter:drop-shadow(1.5px 2px 1.5px rgba(30,30,30,.3));pointer-events:none}
+.pzb-chain{position:absolute;z-index:4;left:50.1%;top:calc(var(--rl) * -1);width:3.1cqw;margin-left:-1.55cqw;height:calc(var(--rl) + 5.7cqw);background:url(../img/pz-chain.webp?v=65) bottom center/100% auto no-repeat;filter:drop-shadow(1.5px 2px 1.5px rgba(30,30,30,.3));pointer-events:none}
 .pzcd-i{position:relative;transition:transform .26s cubic-bezier(.5,0,.8,.5);filter:drop-shadow(0 14px 14px rgba(30,30,30,.2)) drop-shadow(0 2px 3px rgba(30,30,30,.18))}
 .pzcd.pflip .pzcd-i{transform:rotateY(90deg)}
 .pzcd.pfo .pzcd-i{transition:transform .34s cubic-bezier(.2,.8,.3,1.2)}
 .pzp-k{display:block;position:relative;z-index:2;width:100%;height:auto;pointer-events:none}
 .pzp-c{position:absolute;z-index:1;left:5.5%;top:18.5%;width:88.9%;border-radius:2cqw;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .pzp-c img{display:block;width:100%;height:auto;pointer-events:none}
-.pzcd-g{position:absolute;z-index:3;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.24) 46%,rgba(255,255,255,.04) 54%,transparent 66%) var(--gx,30%) 0/260% 100% no-repeat;-webkit-mask:url(../img/pz-pack.webp?v=64) center/100% 100% no-repeat;mask:url(../img/pz-pack.webp?v=64) center/100% 100% no-repeat}
+.pzcd-g{position:absolute;z-index:3;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.24) 46%,rgba(255,255,255,.04) 54%,transparent 66%) var(--gx,30%) 0/260% 100% no-repeat;-webkit-mask:url(../img/pz-pack.webp?v=65) center/100% 100% no-repeat;mask:url(../img/pz-pack.webp?v=65) center/100% 100% no-repeat}
 .pzb-hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:12px;font-weight:700;letter-spacing:.02em;opacity:.65;color:#1E1E1E}
 @media (max-width:820px){
   .pzb{grid-template-columns:1fr;width:100%;margin-left:0;height:auto;--bh:420px}
@@ -1167,3 +1168,19 @@ html[lang="en"] .in-info dd{max-width:30ch}
 .idx .tile em{white-space:normal;overflow-wrap:anywhere}
 @media (max-width:820px){.lang span.is-on{display:none}.lang span{padding:6px 10px}}
 @media (max-width:430px){.bar nav{gap:0}.bar nav a{padding:5px 6px}.lang{margin-left:2px}.lang span{padding:6px 8px}}
+
+/* v65: PDF = one page per presentation stop (layout is measured in JS, so these apply on screen too while html.slidepdf is set) */
+html.slidepdf .pg.swap{height:auto!important}
+html.slidepdf .pg.swap>.wrap{position:static!important;height:auto!important;padding-top:clamp(28px,3.4vw,52px)}
+html.slidepdf .swp{display:block!important}
+html.slidepdf .swp>div{display:block;grid-area:auto!important;opacity:1!important;transform:none!important}
+html.slidepdf .gsp{display:block!important}
+html.slidepdf .pg,html.slidepdf .bridge,html.slidepdf .intro{break-inside:auto}
+html.slidepdf .bar,html.slidepdf .bridge .mq-in{animation:none!important}
+html.slidepdf .bar nav,html.slidepdf .bar .lang{display:none!important}
+html.slidepdf *{transition:none!important}
+html.slidepdf .idx{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+html.slidepdf .idx,html.slidepdf .head,html.slidepdf figure,html.slidepdf .tile,html.slidepdf .dw li,html.slidepdf .fl,html.slidepdf .ab-g>div{break-inside:auto!important}
+html.slidepdf .bridge{overflow:hidden;contain:paint}
+html.slidepdf .mq{max-width:100%;overflow:hidden}
+html.slidepdf main,html.slidepdf body{overflow-x:clip}
