@@ -292,16 +292,83 @@ window.T=function(s){var e=window.__EN;return(document.documentElement.lang==='e
   zero();
   var o=new IntersectionObserver(function(es){var e=es[es.length-1];if(e.isIntersecting)run();else zero()},{threshold:[0,.35]});o.observe(w);
 })(document);
-/* PDF */
-(function(d){var fsByPdf=false;
-  window.addEventListener('afterprint',function(){if(fsByPdf&&d.fullscreenElement&&d.exitFullscreen)d.exitFullscreen();fsByPdf=false});
+/* PDF — slide capture: records the tab (screen-share prompt), steps through every presentation stop, and writes a PDF of JPEG pages */
+(function(d,w){var fsByPdf=false,busy=false;
+  w.addEventListener('afterprint',function(){if(fsByPdf&&d.fullscreenElement&&d.exitFullscreen)d.exitFullscreen();fsByPdf=false});
+  function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function mkpdf(jpgs,W,H){
+    var enc=new TextEncoder(),parts=[],off=0,xref=[],n=jpgs.length;
+    function push(u){parts.push(u);off+=u.length}function str(t){push(enc.encode(t))}
+    function obj(num,head,stream){xref[num]=off;str(num+' 0 obj\n'+head);if(stream){str('\nstream\n');push(stream);str('\nendstream')}str('\nendobj\n')}
+    str('%PDF-1.4\n');
+    obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+    var kids=[];for(var i=0;i<n;i++)kids.push((5+3*i)+' 0 R');
+    obj(2,'<< /Type /Pages /Count '+n+' /Kids ['+kids.join(' ')+'] >>');
+    for(var j=0;j<n;j++){
+      var im=3+3*j,ct=4+3*j,pg=5+3*j,jp=jpgs[j];
+      obj(im,'<< /Type /XObject /Subtype /Image /Width '+jp.w+' /Height '+jp.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jp.data.length+' >>',jp.data);
+      var c=enc.encode('q '+W+' 0 0 '+H+' 0 0 cm /Im0 Do Q');
+      obj(ct,'<< /Length '+c.length+' >>',c);
+      obj(pg,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+ct+' 0 R >>');
+    }
+    var xo=off,total=3+3*n;str('xref\n0 '+total+'\n0000000000 65535 f \n');
+    for(var k=1;k<total;k++)str(('0000000000'+xref[k]).slice(-10)+' 00000 n \n');
+    str('trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xo+'\n%%EOF');
+    return new Blob(parts,{type:'application/pdf'});
+  }
+  function printFallback(){
+    d.documentElement.classList.add('printing');[].forEach.call(d.querySelectorAll('.rv'),function(e){e.classList.add('in')});
+    var el=d.documentElement,ready=w.__pgReady&&w.__pgReady();
+    if(!ready&&!d.fullscreenElement&&el.requestFullscreen&&screen.height>=700&&screen.width>=822){
+      fsByPdf=true;
+      el.requestFullscreen().then(function(){setTimeout(function(){w.print()},1100)},function(){fsByPdf=false;w.print()});
+    }else w.print();
+  }
+  async function capture(){
+    var title0=d.title,st=null,stream=null,frames=[];
+    try{
+      stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:15},audio:false,preferCurrentTab:true,selfBrowserSurface:'include',surfaceSwitching:'exclude'});
+      var vid=d.createElement('video');vid.muted=true;vid.playsInline=true;vid.srcObject=stream;await vid.play();
+      await wait(600);
+      st=d.createElement('style');st.textContent='.bar,.sn,.prog,.sc,.cur,.toast,.kh,.ovb,.lang,.ix,.vz,.tip{display:none!important}html{cursor:none!important}';d.head.appendChild(st);
+      [].forEach.call(d.querySelectorAll('.rv'),function(e){e.classList.add('in')});
+      if(w.__cntFreeze)w.__cntFreeze(true);
+      w.scrollTo({top:0,behavior:'instant'});await wait(1500);
+      var cv=d.createElement('canvas'),last=-1,guard=0;
+      while(guard++<80){
+        var y=Math.round(w.scrollY);
+        var el=d.elementFromPoint(w.innerWidth/2,w.innerHeight/2);
+        var skip=!!(el&&el.closest&&el.closest('.proto,.motion'));
+        if(y!==last&&!skip){
+          cv.width=vid.videoWidth;cv.height=vid.videoHeight;cv.getContext('2d').drawImage(vid,0,0);
+          var blob=await new Promise(function(r){cv.toBlob(r,'image/jpeg',0.9)});
+          frames.push({w:cv.width,h:cv.height,data:new Uint8Array(await blob.arrayBuffer())});
+          d.title='PDF '+frames.length+'…';
+        }
+        last=y;
+        d.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
+        await wait(1500);
+        if(Math.round(w.scrollY)===y){await wait(600);if(Math.round(w.scrollY)===y)break}
+      }
+    }finally{
+      if(stream)stream.getTracks().forEach(function(t){t.stop()});
+      if(st)st.remove();
+      if(w.__cntFreeze)w.__cntFreeze(false);
+      d.title=title0;
+    }
+    if(!frames.length)throw new Error('no frames');
+    var blob2=mkpdf(frames,w.innerWidth,w.innerHeight),a=d.createElement('a');
+    a.href=URL.createObjectURL(blob2);a.download='Seohyun_Portfolio.pdf';d.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);
+  }
   [].forEach.call(d.querySelectorAll('.pdfb'),function(b){b.addEventListener('click',function(){
-  d.documentElement.classList.add('printing');[].forEach.call(d.querySelectorAll('.rv'),function(e){e.classList.add('in')});
-  var el=d.documentElement,ready=window.__pgReady&&window.__pgReady();
-  if(!ready&&!d.fullscreenElement&&el.requestFullscreen&&screen.height>=700&&screen.width>=822){
-    fsByPdf=true;
-    el.requestFullscreen().then(function(){setTimeout(function(){window.print()},1100)},function(){fsByPdf=false;window.print()});
-  }else window.print()})})})(document);
+    if(busy)return;
+    var can=!!(w.__pgReady&&w.__pgReady()&&w.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia&&/Chrome\//.test(navigator.userAgent)&&!/Edg\/|OPR\//.test('')); 
+    if(!can){printFallback();return}
+    busy=true;
+    capture().catch(function(err){if(!(err&&err.name==='NotAllowedError'))printFallback()}).then(function(){busy=false});
+  })});
+})(document,window);
 /* in-page links: scroll, then re-aim while the page settles (lazy images, fonts) */
 (function(d,w){
   var bar=function(){return parseFloat(getComputedStyle(d.documentElement).getPropertyValue('--bar'))||0};
@@ -578,7 +645,7 @@ window.T=function(s){var e=window.__EN;return(document.documentElement.lang==='e
     all=all.map(function(p){return Math.max(0,Math.min(max,Math.round(p)))}).sort(function(a,b){return a-b});
     all.unshift(0);if(max-all[all.length-1]>120)all.push(max);var out=[];all.forEach(function(p){if(!out.length||p-out[out.length-1]>=30)out.push(p)});return out;
   }
-  w.__pgRaw=function(){return plan};w.__pgStops=stops;w.__pgPlan=function(){return plan.map(function(p){return [Math.round(p.y),(p.s.closest('article')||p.s).id,(p.s.querySelector('.tag')||{}).textContent,p.k]})};
+  w.__pgReady=function(){return desk()&&plan.length>0};w.__pgRaw=function(){return plan};w.__pgStops=stops;w.__pgPlan=function(){return plan.map(function(p){return [Math.round(p.y),(p.s.closest('article')||p.s).id,(p.s.querySelector('.tag')||{}).textContent,p.k]})};
   function yFor(el){
     var s=el.matches('section.pg')?el:(el.querySelector('section.pg')||el.closest('section.pg'));if(!s)return null;
     for(var i=0;i<plan.length;i++)if(plan[i].s===s)return plan[i].y;
@@ -675,7 +742,7 @@ window.T=function(s){var e=window.__EN;return(document.documentElement.lang==='e
   c.addEventListener('animationend',function(e){if(e.target===c.querySelector('u'))c.classList.remove('pop')});
 
   /* project index: M opens, 1-6 jumps */
-  var V='?v=66';
+  var V='?v=67';
   var P=[['wyds','What You Don’t See','img/wy-cover.webp'],['pawzzly','Pawzzly','img/pz-cover.webp'],['rira','RIRA','img/ri-app-flow-poster.webp'],['popogela','POPOGELA','img/po-cover2.webp'],['motion','Motion Graphics','img/mo-thumb-01.jpg'],['about','About',null]];
   var PV={pawzzly:'img/pz-motion.mp4',rira:'img/ri-app-flow.mp4'};
   var PS={motion:['img/mo-thumb-01.jpg','img/mo-thumb-02.jpg','img/mo-thumb-03.jpg','img/mo-thumb-04.jpg','img/mo-thumb-05.jpg']};
@@ -817,7 +884,7 @@ window.T=function(s){var e=window.__EN;return(document.documentElement.lang==='e
   var rm=w.matchMedia&&w.matchMedia('(prefers-reduced-motion:reduce)').matches;
   var cards=[['nabi-f','#F59DBC','Pawzzly iD 카드 나비'],['nabi-b','#F59DBC','나비 카드 뒷면'],['jjang-f','#8CCEF5','Pawzzly iD 카드 짱아'],
              ['jjang-b','#8CCEF5','짱아 카드 뒷면'],['ami-f','#84DFAF','Pawzzly iD 카드 아미'],['ami-b','#84DFAF','아미 카드 뒷면']];
-  cards.forEach(function(c){var i=new Image();i.src='img/pz-card-'+c[0]+'.webp?v=66'});
+  cards.forEach(function(c){var i=new Image();i.src='img/pz-card-'+c[0]+'.webp?v=67'});
   var n=0,th=0,om=0,t=0,last=0,vis=false,raf=0,lx=null,busy=false,drag=false,moved=0,pth=0;
   function cl(v,m){return Math.max(-m,Math.min(m,v))}
   function frame(ts){
@@ -865,10 +932,10 @@ window.T=function(s){var e=window.__EN;return(document.documentElement.lang==='e
     if(busy)return;busy=true;
     n=(n+1)%cards.length;var c=cards[n];
     kick((Math.random()<.5?-1:1)*.55);
-    if(rm){im.src='img/pz-card-'+c[0]+'.webp?v=66';im.alt=c[2];box.style.setProperty('--cb',c[1]);busy=false;return}
+    if(rm){im.src='img/pz-card-'+c[0]+'.webp?v=67';im.alt=c[2];box.style.setProperty('--cb',c[1]);busy=false;return}
     cd.classList.add('pflip');
     box.style.setProperty('--cb',c[1]);
-    setTimeout(function(){im.src='img/pz-card-'+c[0]+'.webp?v=66';im.alt=c[2];cd.classList.remove('pflip');cd.classList.add('pfo');
+    setTimeout(function(){im.src='img/pz-card-'+c[0]+'.webp?v=67';im.alt=c[2];cd.classList.remove('pflip');cd.classList.add('pfo');
       setTimeout(function(){cd.classList.remove('pfo');busy=false},360)},260);
   }
   if(rm)cd.addEventListener('click',swap);
@@ -885,7 +952,7 @@ window.T=function(s){var e=window.__EN;return(document.documentElement.lang==='e
   function load(ok,no){
     if(w.__EN)return ok();
     if(pending){pending.push(ok);return}
-    pending=[ok];var s=d.createElement('script');s.src='js/en.js?v=66';
+    pending=[ok];var s=d.createElement('script');s.src='js/en.js?v=67';
     s.onload=function(){var q=pending;pending=null;q.forEach(function(f){f()})};
     s.onerror=function(){pending=null;no()};d.head.appendChild(s);
   }
