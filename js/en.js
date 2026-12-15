@@ -53,6 +53,7 @@ window.__EN={
 "커피 한 잔에 드는 물 약 350L": "About 350 L of water goes into one cup of coffee",
 "나무 그루터기 위에 쌓인 일회용 컵": "Disposable cups piled on a tree stump",
 "굴착기와 함께 베어진 숲": "A forest cut down along with an excavator",
+"컵 뚜껑이 되기 전, 원유가 거치는 정제·수지 공정": "The refining and resin processes crude oil goes through before becoming a cup lid",
 "원두가 지나온 이동 거리 39,900km": "39,900 km traveled by the coffee beans",
 "손바닥 위에서 따라가는 31단계": "31 steps to follow in the palm of your hand",
 "QR로 이어지는 모바일 웹에서 공급망을 퀴즈와 스크롤로 따라가고, 하루에 마시는 잔 수를 넣어 나만의 영수증을 받아볼 수 있습니다": "On a mobile web page reached by QR, follow the supply chain through quizzes and scrolling, then enter how many cups you drink a day to get your own receipt",
